@@ -18,6 +18,7 @@
 разбор наугад подменил бы код формы мусором. Сборка контейнер не повторяет побайтно: `pack(unpack(x))` равен `x` по содержимому
 секций, но не по байтам (в заголовке оглавления размер блока `0x1e1`; платформа такой контейнер принимает). Поэтому контейнер собирается заново, только если текст рядом с ним разошёлся с секциями (`repack_if_changed`).
 """
+from codecs import BOM_UTF8
 import os
 import re
 import struct
@@ -288,7 +289,11 @@ def pack(sections):
     if info is not None and len(info) >= _MAX_INFO:
         raise FormBinError(f'Form.bin: секция "info" в {len(info)} байт не читается обратно, предел — {_MAX_INFO - 1}')
 
-    files = [(SECTION_FORM, bytes(sections[SECTION_FORM])), (SECTION_MODULE, bytes(sections[SECTION_MODULE]))]
+    form = bytes(sections[SECTION_FORM])
+    if form.startswith(BOM_UTF8 * 2):
+        raise FormBinError("Form.bin: подвійний UTF-8 BOM на початку секції form. "
+                           "Використовуйте tree.render_bytes(node) без додаткового кодування.")
+    files = [(SECTION_FORM, form), (SECTION_MODULE, bytes(sections[SECTION_MODULE]))]
     entries_size = len(files) * _ENTRY
     info_entry = b""
     embedded = 0

@@ -134,6 +134,11 @@ def render(node):
     return "".join(out)
 
 
+def render_bytes(node):
+    """Формує секцію form. Перший символ render() уже є маркером UTF-8."""
+    return render(node).encode("utf-8")
+
+
 def render_body(node):
     """Текст блока, записанный тем же писателем, но без BOM. Так хранится тело упакованного элемента (`frm_codec.packed`): его BOM
     находится в двоичном конверте, а не в тексте.
@@ -174,4 +179,4 @@ def read_file(path):
 
 def write_file(path, node):
     with open(path, "wb") as f:
-        f.write(render(node).encode("utf-8"))
+        f.write(render_bytes(node))

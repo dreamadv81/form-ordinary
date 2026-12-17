@@ -14,7 +14,7 @@ import tempfile
 
 from . import blank, formbin, formsource, render, typed, validate
 from . import edit
-from .tree import parse, read_file, render as render_text
+from .tree import FrmSyntaxError, parse, read_file, render as render_text, render_bytes
 
 TYPE_ID = "11111111-2222-3333-4444-555555555555"     # тип основного реквизита заготовок: любой GUID, выгрузка не нужна
 BOM = blank.MODULE_BYTES
@@ -73,6 +73,29 @@ def check_container():
     return "Form.bin: сборка и разбор секций"
 
 
+def check_form_bom():
+    data = blank.build("catalog.item", type_id=TYPE_ID).frm_bytes()
+    node = parse(data.decode("utf-8"))
+    if not data.startswith(BOM + b"{") or render_bytes(node) != data:
+        raise AssertionError("Змінився вміст секції form або її UTF-8 BOM")
+    damaged = render_text(node).encode("utf-8-sig")
+    try:
+        formbin.pack({formbin.SECTION_FORM: damaged, formbin.SECTION_MODULE: BOM})
+    except formbin.FormBinError as err:
+        if "BOM" not in str(err):
+            raise
+    else:
+        raise AssertionError("Пакувальник прийняв форму з подвійним BOM")
+    try:
+        parse(damaged.decode("utf-8"))
+    except FrmSyntaxError as err:
+        if "BOM" not in str(err):
+            raise
+    else:
+        raise AssertionError("Парсер прийняв форму з подвійним BOM")
+    return "Form.bin: один BOM збережено, подвійний відхилено"
+
+
 def check_files():
     root = pathlib.Path(tempfile.mkdtemp(prefix="form-ordinary-selftest-"))
     try:
@@ -90,7 +113,7 @@ def check_files():
         shutil.rmtree(root, ignore_errors=True)
 
 
-CHECKS = (check_blanks, check_edit, check_render, check_container, check_files)
+CHECKS = (check_blanks, check_edit, check_render, check_container, check_form_bom, check_files)
 
 
 def run():
