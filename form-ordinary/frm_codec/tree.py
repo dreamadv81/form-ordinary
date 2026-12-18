@@ -135,7 +135,9 @@ def render(node):
 
 
 def render_bytes(node):
-    """Формує секцію form. Перший символ render() уже є маркером UTF-8."""
+    """Байты формы — `form.frm` и секции `form` в `Form.bin`: текст `render` в UTF-8. BOM уже стоит в тексте первым знаком,
+    поэтому кодировка `utf-8-sig` записала бы второй.
+    """
     return render(node).encode("utf-8")
 
 

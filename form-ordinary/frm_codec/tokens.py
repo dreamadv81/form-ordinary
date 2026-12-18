@@ -113,7 +113,7 @@ def b64_layout(body, text, pos):
 
 def scan(text):
     if text.startswith("\ufeff\ufeff"):
-        raise FrmSyntaxError("Подвійний UTF-8 BOM на початку форми", text, 1)
+        raise FrmSyntaxError("два BOM UTF-8 в начале формы, а платформа пишет один", text, 1)
     if text.startswith("\ufeff"):
         text = text[1:]
     tokens = []

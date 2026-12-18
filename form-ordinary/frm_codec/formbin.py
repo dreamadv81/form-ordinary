@@ -291,8 +291,9 @@ def pack(sections):
 
     form = bytes(sections[SECTION_FORM])
     if form.startswith(BOM_UTF8 * 2):
-        raise FormBinError("Form.bin: подвійний UTF-8 BOM на початку секції form. "
-                           "Використовуйте tree.render_bytes(node) без додаткового кодування.")
+        raise FormBinError('Form.bin: секция "form" начинается с двух BOM UTF-8, а платформа пишет один. '
+                           "Текст tree.render() уже начинается с BOM, кодировка utf-8-sig добавляет второй: "
+                           "байты формы даёт tree.render_bytes(node)")
     files = [(SECTION_FORM, form), (SECTION_MODULE, bytes(sections[SECTION_MODULE]))]
     entries_size = len(files) * _ENTRY
     info_entry = b""

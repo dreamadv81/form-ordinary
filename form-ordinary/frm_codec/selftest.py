@@ -77,7 +77,7 @@ def check_form_bom():
     data = blank.build("catalog.item", type_id=TYPE_ID).frm_bytes()
     node = parse(data.decode("utf-8"))
     if not data.startswith(BOM + b"{") or render_bytes(node) != data:
-        raise AssertionError("Змінився вміст секції form або її UTF-8 BOM")
+        raise AssertionError("секция form изменилась или потеряла BOM")
     damaged = render_text(node).encode("utf-8-sig")
     try:
         formbin.pack({formbin.SECTION_FORM: damaged, formbin.SECTION_MODULE: BOM})
@@ -85,15 +85,15 @@ def check_form_bom():
         if "BOM" not in str(err):
             raise
     else:
-        raise AssertionError("Пакувальник прийняв форму з подвійним BOM")
+        raise AssertionError("сборка Form.bin приняла секцию form с двумя BOM")
     try:
         parse(damaged.decode("utf-8"))
     except FrmSyntaxError as err:
         if "BOM" not in str(err):
             raise
     else:
-        raise AssertionError("Парсер прийняв форму з подвійним BOM")
-    return "Form.bin: один BOM збережено, подвійний відхилено"
+        raise AssertionError("разбор принял форму с двумя BOM")
+    return "Form.bin: один BOM в секции form сохранён, второй отклонён"
 
 
 def check_files():
